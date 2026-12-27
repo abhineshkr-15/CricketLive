@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <title>Krikbuzz Live — Cricket Match Centre</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="ball-dot" aria-hidden="true"></span>
+      <h1>Krikbuzz <span>Live</span></h1>
+    </div>
+    <div class="topbar-right">
+      <button id="adminBtn" class="btn ghost hidden" type="button" onclick="toggleSim()">Sim: on</button>
+      <button id="authBtn" class="btn" type="button" onclick="openAuth()">Sign in</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card scoreboard" aria-label="Live scoreboard">
+      <div class="teams" id="teamsRow">
+        <span class="loading" role="status">Loading match…</span>
+      </div>
+      <div class="scoreline">
+        <div class="score" id="score" aria-live="polite">--/--</div>
+        <div class="meta" id="scoreMeta">overs --.- · CRR --</div>
+      </div>
+      <div class="target hidden" id="targetBox"></div>
+      <div class="lastballs" id="lastBalls" aria-label="Recent balls"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Match sections">
+      <button role="tab" aria-selected="true" data-tab="feed" class="tab active" type="button">Live feed</button>
+      <button role="tab" aria-selected="false" data-tab="predict" class="tab" type="button">Predict</button>
+      <button role="tab" aria-selected="false" data-tab="board" class="tab" type="button">Leaderboard</button>
+      <button role="tab" aria-selected="false" data-tab="chat" class="tab" type="button">Chat</button>
+      <button role="tab" aria-selected="false" data-tab="ask" class="tab" type="button">Ask</button>
+    </nav>
+
+    <section id="feed" class="panel active" aria-label="Ball by ball feed">
+      <ul id="feedList" class="feed" aria-live="polite"></ul>
+    </section>
+
+    <section id="predict" class="panel" aria-label="Predictions">
+      <div class="card">
+        <h2>Predict the next over</h2>
+        <p class="muted" id="predictCtx">How many runs off the next over?</p>
+        <div class="buckets" role="radiogroup" aria-label="Runs bucket">
+          <button class="bucket" type="button" data-bucket="0-5" onclick="predict('0-5')">0–5<br /><small>safe</small></button>
+          <button class="bucket" type="button" data-bucket="6-10" onclick="predict('6-10')">6–10<br /><small>steady</small></button>
+          <button class="bucket" type="button" data-bucket="11+" onclick="predict('11+')">11+<br /><small>explosive</small></button>
+        </div>
+        <p id="predictMsg" class="msg" role="status"></p>
+        <p class="muted small">Exact bucket = 10 pts · next bucket = 3 pts. Locked when the over starts; one pick per over.</p>
+      </div>
+    </section>
+
+    <section id="board" class="panel" aria-label="Leaderboard">
+      <div class="card">
+        <h2>Fan leaderboard</h2>
+        <div id="boardTable"><span class="loading">Loading…</span></div>
+      </div>
+    </section>
+
+    <section id="chat" class="panel" aria-label="Fan chat">
+      <div class="card chatcard">
+        <div id="chatLog" class="chatlog" aria-live="polite"></div>
+        <form id="chatForm" class="chatform" onsubmit="return sendChat(event)">
+          <label class="visually-hidden" for="chatInput">Message</label>
+          <input id="chatInput" class="input" placeholder="Say something…" autocomplete="off" maxlength="500" />
+          <button class="btn" type="submit">Send</button>
+        </form>
+        <p id="chatMsg" class="msg" role="status"></p>
+      </div>
+    </section>
+
+    <section id="ask" class="panel" aria-label="Ask the match">
+      <div class="card">
+        <h2>Ask the match</h2>
+        <form id="askForm" onsubmit="return sendAsk(event)">
+          <label class="visually-hidden" for="askInput">Question</label>
+          <input id="askInput" class="input" placeholder='e.g. "Who is the top scorer?"' autocomplete="off" />
+          <button class="btn" type="submit">Ask</button>
+        </form>
+        <div id="askAnswer" class="askanswer" aria-live="polite"></div>
+        <div class="chips">
+          <button class="chip" type="button" onclick="quickAsk('Who is the top scorer?')">Top scorer?</button>
+          <button class="chip" type="button" onclick="quickAsk('What is the current run rate?')">Run rate?</button>
+          <button class="chip" type="button" onclick="quickAsk('How many wickets have fallen?')">Wickets?</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sign in or create an account">
+    <div class="modal-box card">
+      <div class="tabs small">
+        <button class="tab active" id="tabLogin" type="button" onclick="switchAuth('login')">Log in</button>
+        <button class="tab" id="tabSignup" type="button" onclick="switchAuth('signup')">Sign up</button>
+      </div>
+      <form id="loginForm" class="authform" onsubmit="return doLogin(event)">
+        <input id="loginEmail" class="input" placeholder="Email" autocomplete="email" required />
+        <input id="loginPass" class="input" type="password" placeholder="Password" autocomplete="current-password" required />
+        <button class="btn" type="submit">Log in</button>
+      </form>
+      <form id="signupForm" class="authform hidden" onsubmit="return doSignup(event)">
+        <input id="suName" class="input" placeholder="Name" autocomplete="name" required />
+        <input id="suEmail" class="input" placeholder="Email" autocomplete="email" required />
+        <input id="suPass" class="input" type="password" placeholder="Password (6+ chars)" autocomplete="new-password" required />
+        <button class="btn" type="submit">Create account</button>
+      </form>
+      <p id="authMsg" class="msg" role="status"></p>
+      <button class="btn ghost" type="button" onclick="closeAuth()">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
